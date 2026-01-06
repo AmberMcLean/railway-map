@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Railway Facilities Map</title>
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css">
+
+<style>
+  body { margin:0; background:#000; }
+  #map { height:100vh; width:100vw; }
+
+  .pulse-green {
+    width: 14px;
+    height: 14px;
+    background: #2ecc71;
+    border-radius: 50%;
+    animation: pulse-green 2s infinite;
+  }
+
+  @keyframes pulse-green {
+    0% { box-shadow: 0 0 0 0 rgba(46,204,113,0.7); }
+    70% { box-shadow: 0 0 0 15px rgba(46,204,113,0); }
+    100% { box-shadow: 0 0 0 0 rgba(46,204,113,0); }
+  }
+
+  /* POPUP STYLING */
+  .popup-content {
+    text-align: center;
+    font-family: Arial, sans-serif;
+  }
+
+  .popup-content img {
+    display: block;
+    margin: 8px auto;
+  }
+
+  .popup-content a {
+    display: inline-block;
+    margin-top: 8px;
+    font-weight: bold;
+    background: #2ecc71;
+    color: white;
+    padding: 6px 14px;
+    border-radius: 6px;
+    text-decoration: none;
+  }
+
+  .popup-content a:hover {
+    background: #27ae60;
+  }
+</style>
+
+</head>
+
+<body>
+
+<div id="map"></div>
+
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+
+<script>
+  // Create the map
+  var map = L.map('map', {
+    crs: L.CRS.Simple,
+    minZoom: -1
+  });
+
+  // Image size
+  var imageWidth = 2000;
+  var imageHeight = 1200;
+  var bounds = [[0,0], [imageHeight, imageWidth]];
+
+  // Load map image
+  L.imageOverlay('map.png', bounds).addTo(map);
+  map.fitBounds(bounds);
+
+  // Shared green pulse icon
+  const greenPulse = L.divIcon({
+    className: '',
+    html: '<div class="pulse-green"></div>'
+  });
+
+  // --------------------
+  // HELPER FUNCTION: CREATE HOVER POPUP
+  // --------------------
+  function addHoverMarker(lat, lng, title, imgSrc, link) {
+  const marker = L.marker([lat, lng], { icon: greenPulse }).addTo(map);
+
+  const popup = L.popup({
+    closeButton: false,
+    autoClose: false,
+    closeOnClick: false,
+    className: 'hover-popup'
+  }).setContent(`
+    <div class="popup-content">
+      <b>${title}</b><br>
+      <img src="${imgSrc}" width="200" style="border-radius:8px;"><br>
+      <a href="${link}" target="_blank">Learn More</a>
+    </div>
+  `);
+
+  let isHovering = false;
+
+  marker.on('mouseover', function(e) {
+    isHovering = true;
+    popup.setLatLng(e.latlng).openOn(map);
+  });
+
+  marker.on('mouseout', function() {
+    isHovering = false;
+    setTimeout(() => {
+      if (!isHovering) map.closePopup(popup);
+    }, 200);
+  });
+
+  map.on('popupopen', function(e) {
+    const popupEl = e.popup.getElement();
+    popupEl.addEventListener('mouseenter', () => {
+      isHovering = true;
+    });
+    popupEl.addEventListener('mouseleave', () => {
+      isHovering = false;
+      setTimeout(() => {
+        if (!isHovering) map.closePopup(popup);
+      }, 200);
+    });
+  });
+}
+
+
+  // --------------------
+  // FACILITY MARKERS
+  // --------------------
+  addHoverMarker(432, 1020, 'Lucky Lake Facility', 'luckylake.png', 'https://staging.agtfoods.com/about/divisions/facilities/luckylake');
+  addHoverMarker(382, 930, 'Beechy Facility', 'beechy.png', 'https://staging.agtfoods.com/about/divisions/facilities/beechy');
+  addHoverMarker(579, 135, 'Laporte Facility', 'laporte.png', 'https://staging.agtfoods.com/about/divisions/facilities/laporte');
+  addHoverMarker(519, 435, 'Eston Facility', 'eston.png', 'https://staging.agtfoods.com/about/divisions/facilities/eston');
+  addHoverMarker(530, 715, 'Elrose Facility', 'elrose.png', 'https://staging.agtfoods.com/about/divisions/facilities/elrose');
+  addHoverMarker(588, 935, 'Dinsmore Facility', 'dinsmore.png', 'https://www.agtfoods.com/about/divisions/facilities/dinsmore');
+  addHoverMarker(420, 1490, 'Aylesbury Facility', 'aylesbury.png', 'https://staging.agtfoods.com/about/divisions/facilities/aylesbury');
+  addHoverMarker(290, 1770, 'Condie Facility', 'condie.png', 'https://staging.agtfoods.com/about/divisions/facilities/condie');
+  addHoverMarker(680, 980, 'Delisle Facility', 'delisle.png', 'https://www.agtfoods.com/about/divisions/facilities/delisle');
+
+</script>
+
+</body>
+</html>
